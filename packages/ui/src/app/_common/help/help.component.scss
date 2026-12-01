@@ -1,0 +1,33 @@
+:host { display: inline-flex; }
+
+.help-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  /* Quiet until needed. --control keeps the icon above the 3:1 non-text contrast minimum. */
+  color: var(--control);
+
+  &:hover, &[aria-expanded='true'] { color: var(--ink); background: var(--bg); }
+}
+
+.popover {
+  max-width: 240px;
+  padding: 8px 10px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+
+  p { margin: 0; }
+  p + p { margin-top: 4px; }
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .help-btn { width: 36px; height: 36px; }
+}

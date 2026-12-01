@@ -1,0 +1,19 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.panes, .single-pane {
+  flex: 1;
+  min-height: 0;
+}
+
+.panes as-split { height: 100%; }
+
+.tabs {
+  flex: none;
+  padding: 8px 12px;
+  background: var(--raised);
+}

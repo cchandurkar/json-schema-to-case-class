@@ -1,0 +1,103 @@
+:host { display: block; height: 100%; min-width: 0; }
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  /* Flat: the output is told apart from the schema by its fill, not by a divider. */
+  background: var(--bg);
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+  flex-wrap: wrap;
+  min-height: 36px;
+  padding: 4px 8px 4px 12px;
+  background: var(--raised);
+}
+
+.pane-title, .pane-actions { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+.pane-label {
+  font: 500 12px / 1 var(--font-mono);
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pane-meta {
+  font: 400 12px / 1 var(--font-mono);
+  color: var(--ink-2);
+  white-space: nowrap;
+
+  &::before { content: '\00b7'; margin-right: 8px; }
+}
+
+.pane-actions .btn { height: 26px; }
+
+.problems {
+  flex: none;
+  max-height: 40%;
+  overflow: auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.problem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+
+  & + & { border-top: 1px solid var(--line); }
+  app-icon { margin-top: 2px; }
+}
+
+.problem-error { background: var(--err-bg); app-icon { color: var(--err); } }
+.problem-warning { background: var(--warn-bg); app-icon { color: var(--warn); } }
+
+.problem-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+
+  strong { font-weight: 600; }
+  span { color: var(--ink-2); }
+}
+
+.code {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 6px 0;
+
+  ace-editor { height: 100%; transition: opacity 200ms var(--ease-out); }
+  &.stale ace-editor { opacity: 0.45; }
+}
+
+.stale-note {
+  position: absolute;
+  top: 10px;
+  right: 16px;
+  z-index: 1;
+  margin: 0;
+  padding: 3px 8px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font: 500 12px / 1 var(--font-sans);
+  color: var(--ink);
+}
+
+.empty {
+  margin: 0;
+  padding: 16px;
+  color: var(--ink-2);
+}

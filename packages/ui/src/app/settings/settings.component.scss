@@ -1,0 +1,147 @@
+:host { display: block; height: 100%; }
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--raised);
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 36px;
+  padding: 0 4px 0 12px;
+}
+
+.pane-actions { display: flex; align-items: center; gap: 2px; }
+
+.pane-label {
+  font: 500 12px / 1 var(--font-mono);
+  color: var(--ink-2);
+}
+
+.settings-body {
+  flex: 1;
+  overflow: auto;
+  padding: 0 0 8px;
+}
+
+.group { padding-bottom: 4px; }
+
+.group-head {
+  margin: 0;
+  font: 600 12px / 1 var(--font-sans);
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    height: 34px;
+    padding: 0 12px;
+    background: transparent;
+    border: 0;
+    color: var(--ink);
+    text-align: left;
+
+    &:hover { background: var(--bg); }
+  }
+}
+
+/* What a closed group is set to, so active choices are never hidden. */
+.group-summary {
+  margin-left: auto;
+  overflow: hidden;
+  font: 400 11px / 1 var(--font-mono);
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.group-body {
+  display: grid;
+  gap: 10px;
+  padding: 2px 12px 12px;
+
+  &[hidden] { display: none; }
+}
+
+fieldset.field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  /* A legend is not a grid item, so it is sized like a switch row's label to keep the list's rhythm. */
+  legend { display: flex; align-items: center; min-height: 28px; padding: 0; }
+  .segmented { margin-top: 2px; }
+}
+
+.field-label {
+  /* The global label row aligns on the baseline, which lets the (?) ride high; centre it on the text instead. */
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  min-height: 22px;
+}
+
+.switch-row {
+  align-items: center;
+  min-height: 28px;
+}
+
+/* The switches and the Option control are one list of settings, so they share one rhythm: rows of 28px, no gap. */
+.option-list {
+  display: grid;
+  gap: 0;
+}
+
+.switch-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.affix-wrap {
+  position: relative;
+
+  .input { padding-right: 64px; }
+}
+
+.affix {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+  font: 400 12px / 1 var(--font-sans);
+  color: var(--ink-2);
+  pointer-events: none;
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--err);
+}
+
+.compact-actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+  padding: 8px 12px;
+
+  .btn { flex: 1; }
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .group-head button { height: 44px; }
+  .switch-row { min-height: 44px; }
+  .segmented label { height: 40px; }
+  .group-body { gap: 14px; }
+}

@@ -1,0 +1,79 @@
+:host { display: block; }
+
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 44px;
+  padding: 0 12px 0 16px;
+  background: var(--header-bg);
+  color: var(--header-fg);
+}
+
+/* On a coloured header the usual light hover and focus colours would vanish. */
+.app-header .btn:hover:not(:disabled) { background: var(--header-hover); }
+.app-header :focus-visible { outline-color: var(--header-fg); }
+
+.wordmark {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font: 600 15px / 1 var(--font-mono);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+
+  .kw { color: var(--header-kw); margin-right: 0.55ch; }
+}
+
+.file-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  margin: 0 2px;
+  padding: 0 6px;
+  background: transparent;
+  border: 1px solid var(--header-border);
+  border-radius: var(--radius);
+  font: 500 13px / 1 var(--font-mono);
+  color: var(--header-fg);
+
+  &:hover, &[aria-expanded='true'] { background: var(--header-hover); }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: var(--radius);
+  color: var(--header-fg);
+  font-weight: 500;
+  text-decoration: none;
+
+  &:hover { background: var(--header-hover); }
+}
+
+/* On a narrow header the logos stand alone; the names stay available to assistive tech. */
+@media (max-width: 520px) {
+  .header-link-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+}
+
+@media (pointer: coarse), (max-width: 860px) {
+  .header-link { justify-content: center; min-width: 36px; min-height: 36px; }
+}

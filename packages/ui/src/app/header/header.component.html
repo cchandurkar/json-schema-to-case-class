@@ -1,0 +1,50 @@
+<header class="app-header">
+  <div class="wordmark">
+    <span class="kw">case class</span> Generator(<button type="button" class="file-trigger" [cdkMenuTriggerFor]="fileMenu" aria-label="File menu">File<app-icon [icon]="icons.chevronDown" [size]="12" /></button>)
+  </div>
+
+  <nav class="header-actions" aria-label="Project links">
+    @for (link of primaryLinks; track link.analyticsKey) {
+      <a class="header-link" target="_blank" rel="noopener" [href]="link.href" (click)="trackLink(link.analyticsKey)">
+        @if (link.logo; as logo) {
+          <app-icon [icon]="logo" [size]="16" [filled]="true" />
+        }
+        <span class="header-link-label">{{ link.label }}</span>
+      </a>
+    }
+    <button type="button" class="btn btn-ghost btn-icon" [cdkMenuTriggerFor]="aboutMenu" aria-label="More links">
+      <app-icon [icon]="icons.more" />
+    </button>
+    <button type="button"
+            class="btn btn-ghost btn-icon"
+            [attr.aria-label]="themeService.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+            (click)="themeService.toggle()">
+      <app-icon [icon]="themeService.theme() === 'dark' ? icons.sun : icons.moon" />
+    </button>
+  </nav>
+</header>
+
+<input #fileInput type="file" class="visually-hidden" tabindex="-1" accept=".json,application/json,text/plain" aria-label="Upload a JSON schema file" (change)="onFileChosen($event)">
+
+<ng-template #fileMenu>
+  <div class="menu" cdkMenu>
+    <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="importUrl.emit()">
+      <app-icon [icon]="icons.link" /> Import from URL
+    </button>
+    <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="fileInput.click()">
+      <app-icon [icon]="icons.upload" /> Upload file
+    </button>
+    <hr class="menu-sep">
+    <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="clearEditor.emit()">
+      <app-icon [icon]="icons.eraser" /> Clear editor
+    </button>
+  </div>
+</ng-template>
+
+<ng-template #aboutMenu>
+  <div class="menu" cdkMenu>
+    @for (link of aboutLinks; track link.analyticsKey) {
+      <a class="menu-item" cdkMenuItem target="_blank" rel="noopener" [href]="link.href" (click)="trackLink(link.analyticsKey)">{{ link.label }}</a>
+    }
+  </div>
+</ng-template>
