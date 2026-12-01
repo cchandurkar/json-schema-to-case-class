@@ -1,0 +1,64 @@
+<app-header
+  (clearEditor)="clearEditor()"
+  (importUrl)="openImportDialog()"
+  (fileSelected)="importFile($event)">
+</app-header>
+
+@if (isCompact()) {
+  <div class="tabs">
+    <div class="segmented" role="radiogroup" aria-label="Pane">
+      @for (tab of tabs(); track tab.id) {
+        <label>
+          <input type="radio" name="pane" [value]="tab.id" [checked]="view() === tab.id" (change)="view.set(tab.id)">
+          <span>{{ tab.label }}</span>
+        </label>
+      }
+    </div>
+  </div>
+  <main class="single-pane">
+    @switch (view()) {
+      @case ('input') {
+        <app-input [(text)]="inputText" [annotations]="annotations()" [errorRow]="errorRow()" [problemSummary]="firstProblem()" (fileDropped)="importFile($event)" />
+      }
+      @case ('output') {
+        <app-output [outputText]="outputText()" [errors]="errors()" [warnings]="warnings()" [stale]="stale()" (goToLine)="goToLine($event)" />
+      }
+      @case ('settings') {
+        <app-settings [config]="config()" [compact]="true" (configChange)="config.set($event)" (invalidChange)="settingsInvalid.set($event)" (viewOutput)="view.set('output')" />
+      }
+    }
+  </main>
+} @else {
+  <main class="panes">
+    <as-split direction="horizontal" unit="pixel" [gutterSize]="1">
+      <as-split-area [size]="280" [minSize]="240" [maxSize]="400" [visible]="isSettingsVisible()">
+        <app-settings [config]="config()" (configChange)="config.set($event)" (invalidChange)="settingsInvalid.set($event)" (collapse)="isSettingsVisible.set(false)" />
+      </as-split-area>
+      <as-split-area size="*" [minSize]="560">
+        <as-split direction="horizontal" unit="percent" [gutterSize]="1">
+          <as-split-area [size]="50" [minSize]="25">
+            <app-input
+              [(text)]="inputText"
+              [(isSettingsVisible)]="isSettingsVisible"
+              [annotations]="annotations()"
+              [errorRow]="errorRow()"
+              (fileDropped)="importFile($event)" />
+          </as-split-area>
+          <as-split-area [size]="50" [minSize]="25">
+            <app-output [outputText]="outputText()" [errors]="errors()" [warnings]="warnings()" [stale]="stale()" (goToLine)="goToLine($event)" />
+          </as-split-area>
+        </as-split>
+      </as-split-area>
+    </as-split>
+  </main>
+}
+
+<app-status-bar
+  [errorCount]="errors().length"
+  [warningCount]="warnings().length"
+  [hasOutput]="outputText().length > 0"
+  [classCount]="classCount()"
+  [lineCount]="lineCount()"
+  [notice]="settingsInvalid() ? 'Using last valid settings' : ''"
+  [version]="version"
+  (problemsClick)="showProblems()" />

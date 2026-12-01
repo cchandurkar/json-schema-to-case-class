@@ -1,0 +1,164 @@
+<div class="settings">
+  @if (!compact()) {
+    <div class="pane-head">
+      <span class="pane-label">settings</span>
+      <div class="pane-actions">
+        <button type="button" class="btn btn-ghost" [disabled]="!isModified()" (click)="reset()">Reset</button>
+        <button type="button" class="btn btn-ghost btn-icon" aria-label="Hide settings" (click)="collapse.emit()">
+          <app-icon [icon]="icons.panelClose" />
+        </button>
+      </div>
+    </div>
+  }
+
+  <form [formGroup]="form" class="settings-body" novalidate>
+
+    <section class="group">
+      <h2 class="group-head">
+        <button type="button" [attr.aria-expanded]="isOpen('output')" aria-controls="group-output" (click)="toggle('output')">
+          <app-icon [icon]="isOpen('output') ? icons.chevronDown : icons.chevronRight" [size]="14" />
+          <span>Output style</span>
+        </button>
+      </h2>
+      <div class="group-body" id="group-output" [hidden]="!isOpen('output')">
+        <div class="option-list">
+          <div class="switch-row">
+            <span class="switch-label">
+              <label for="generateComments">Scaladoc</label>
+              <app-help label="Scaladoc" topic="generateComments" [help]="help.generateComments" />
+            </span>
+            <input type="checkbox" role="switch" class="switch" id="generateComments" formControlName="generateComments" aria-describedby="help-generateComments">
+          </div>
+          <div class="switch-row">
+            <span class="switch-label">
+              <label for="generateValidations">Validations</label>
+              <app-help label="Validations" topic="generateValidations" [help]="help.generateValidations" />
+            </span>
+            <input type="checkbox" role="switch" class="switch" id="generateValidations" formControlName="generateValidations" aria-describedby="help-generateValidations">
+          </div>
+          <div class="switch-row">
+            <span class="switch-label">
+              <label for="generateEnumerations">Enumerations</label>
+              <app-help label="Enumerations" topic="generateEnumerations" [help]="help.generateEnumerations" />
+            </span>
+            <input type="checkbox" role="switch" class="switch" id="generateEnumerations" formControlName="generateEnumerations" aria-describedby="help-generateEnumerations">
+          </div>
+          <fieldset class="field">
+            <legend class="field-label">
+              <span>Wrap in Option</span>
+              <app-help label="Wrap in Option" topic="optionSetting" [help]="help.optionSetting" />
+            </legend>
+            <div class="segmented" aria-describedby="help-optionSetting">
+              <label><input type="radio" value="useOptions" formControlName="optionSetting"><span>Optional</span></label>
+              <label><input type="radio" value="useOptionsForAll" formControlName="optionSetting"><span>All</span></label>
+              <label><input type="radio" value="noOptions" formControlName="optionSetting"><span>None</span></label>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2 class="group-head">
+        <button type="button" [attr.aria-expanded]="isOpen('parsing')" aria-controls="group-parsing" (click)="toggle('parsing')">
+          <app-icon [icon]="isOpen('parsing') ? icons.chevronDown : icons.chevronRight" [size]="14" />
+          <span>Parsing</span>
+        </button>
+      </h2>
+      <div class="group-body" id="group-parsing" [hidden]="!isOpen('parsing')">
+        <div class="switch-row">
+          <span class="switch-label">
+            <label for="parseRefs">Resolve references</label>
+            <app-help label="Resolve references" topic="parseRefs" [help]="help.parseRefs" />
+          </span>
+          <input type="checkbox" role="switch" class="switch" id="parseRefs" formControlName="parseRefs" aria-describedby="help-parseRefs">
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <label for="maxDepth">Nested depth</label>
+            <app-help label="Nested depth" topic="maxDepth" [help]="help.maxDepth" />
+          </div>
+          <div class="affix-wrap">
+            <input type="number"
+                   class="input mono"
+                   id="maxDepth"
+                   min="0"
+                   step="1"
+                   formControlName="maxDepth"
+                   [attr.aria-invalid]="form.controls.maxDepth.invalid"
+                   [attr.aria-describedby]="form.controls.maxDepth.invalid ? 'help-maxDepth maxDepthError' : 'help-maxDepth'"
+                   (blur)="clampDepth()">
+            @if (form.controls.maxDepth.value === 0) {
+              <span class="affix" aria-hidden="true">no limit</span>
+            }
+          </div>
+          @if (form.controls.maxDepth.invalid) {
+            <p class="field-error" id="maxDepthError" role="alert">
+              <app-icon [icon]="icons.error" [size]="14" /> Depth must be 0 or more.
+            </p>
+          }
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <label for="defaultGenericType">Fallback type</label>
+            <app-help label="Fallback type" topic="defaultGenericType" [help]="help.defaultGenericType" />
+          </div>
+          <input type="text" class="input mono" id="defaultGenericType" formControlName="defaultGenericType" aria-describedby="help-defaultGenericType" spellcheck="false">
+        </div>
+      </div>
+    </section>
+
+    <section class="group">
+      <h2 class="group-head">
+        <button type="button" [attr.aria-expanded]="isOpen('naming')" aria-controls="group-naming" (click)="toggle('naming')">
+          <app-icon [icon]="isOpen('naming') ? icons.chevronDown : icons.chevronRight" [size]="14" />
+          <span>Naming</span>
+          @if (!isOpen('naming')) {
+            <span class="group-summary">{{ namingSummary() }}</span>
+          }
+        </button>
+      </h2>
+      <div class="group-body" id="group-naming" [hidden]="!isOpen('naming')">
+        <div class="field">
+          <div class="field-label">
+            <label for="classNameTextCase">Class names</label>
+            <app-help label="Class names" topic="classNameTextCase" [help]="help.classNameTextCase" />
+          </div>
+          <select class="select" id="classNameTextCase" formControlName="classNameTextCase" aria-describedby="help-classNameTextCase">
+            @for (textCase of textCases; track textCase.value) {
+              <option [value]="textCase.value">{{ textCase.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-label">
+            <label for="classParamsTextCase">Parameter names</label>
+            <app-help label="Parameter names" topic="classParamsTextCase" [help]="help.classParamsTextCase" />
+          </div>
+          <select class="select" id="classParamsTextCase" formControlName="classParamsTextCase" aria-describedby="help-classParamsTextCase">
+            @for (textCase of textCases; track textCase.value) {
+              <option [value]="textCase.value">{{ textCase.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <div class="field-label">
+            <label for="topLevelCaseClassName">Top-level class</label>
+            <app-help label="Top-level class" topic="topLevelCaseClassName" [help]="help.topLevelCaseClassName" />
+          </div>
+          <input type="text" class="input mono" id="topLevelCaseClassName" placeholder="MyCaseClass" formControlName="topLevelCaseClassName" aria-describedby="help-topLevelCaseClassName" spellcheck="false">
+        </div>
+      </div>
+    </section>
+
+  </form>
+
+  @if (compact()) {
+    <div class="compact-actions">
+      <button type="button" class="btn" [disabled]="!isModified()" (click)="reset()">Reset</button>
+      <button type="button" class="btn btn-primary" (click)="viewOutput.emit()">View output</button>
+    </div>
+  }
+</div>

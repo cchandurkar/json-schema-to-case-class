@@ -1,0 +1,6 @@
+/build
+/dist
+/out-tsc
+/.angular
+/coverage
+/.sass-cache

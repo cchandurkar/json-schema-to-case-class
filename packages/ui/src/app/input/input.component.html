@@ -1,0 +1,54 @@
+<div class="pane">
+  <div class="pane-head">
+    <div class="pane-title">
+      @if (!isSettingsVisible()) {
+        <button type="button" class="btn btn-ghost btn-icon" aria-label="Show settings" (click)="isSettingsVisible.set(true)">
+          <app-icon [icon]="icons.panelOpen" />
+        </button>
+      }
+      <span class="pane-label">schema.json</span>
+    </div>
+    <div class="pane-actions">
+      <button type="button" class="btn btn-ghost" [cdkMenuTriggerFor]="exampleMenu">Examples <app-icon [icon]="icons.chevronDown" [size]="12" /></button>
+      <button type="button" class="btn btn-ghost btn-icon" aria-label="Indent JSON" appTooltip="Indent JSON" (click)="formatJson(2)"><app-icon [icon]="icons.indent" /></button>
+      <button type="button" class="btn btn-ghost btn-icon" aria-label="Minify JSON" appTooltip="Minify JSON" (click)="formatJson(0)"><app-icon [icon]="icons.minify" /></button>
+    </div>
+  </div>
+
+  @if (problemSummary(); as problem) {
+    <div class="problem-strip" role="group" aria-label="Problem with the schema">
+      <app-icon [icon]="icons.error" />
+      <span class="problem-strip-text"><strong>{{ problem.title }}.</strong> {{ problem.description }}</span>
+      @if (problem.line; as line) {
+        <button type="button" class="btn btn-ghost" (click)="goToLine(line)">Go to line {{ line }}</button>
+      }
+    </div>
+  }
+
+  <div class="editor-wrap"
+       [class.dragging]="isDragOver()"
+       (dragover)="onDragOver($event)"
+       (dragleave)="isDragOver.set(false)"
+       (drop)="onDrop($event)">
+    <ace-editor
+      [(text)]="text"
+      label="Schema editor. Press Escape, then Tab, to leave the editor."
+      [options]="editorOptions"
+      [annotations]="annotations()"
+      [errorRow]="errorRow()"
+    ></ace-editor>
+    @if (isDragOver()) {
+      <div class="drop-hint">Drop a .json file to load it</div>
+    }
+  </div>
+</div>
+
+<ng-template #exampleMenu>
+  <div class="menu" cdkMenu>
+    @for (example of examples; track example.label; let i = $index) {
+      <button type="button" class="menu-item" cdkMenuItem [attr.aria-current]="i === activeExample()" (cdkMenuItemTriggered)="selectExample(i)">
+        {{ example.label }}
+      </button>
+    }
+  </div>
+</ng-template>

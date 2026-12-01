@@ -1,0 +1,35 @@
+:host { display: block; }
+
+.dialog-body {
+  display: grid;
+  gap: 14px;
+  padding: 20px 20px 16px;
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.dialog-error {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--err-bg);
+  border: 1px solid var(--err);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 20px;
+  background: var(--raised);
+  border-radius: 0 0 8px 8px;
+}
+
+.spin { animation: spin 0.9s linear infinite; }
+
+@keyframes spin { to { transform: rotate(360deg); } }

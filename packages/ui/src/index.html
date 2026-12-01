@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    // Set the theme before first paint so a dark choice never flashes light.
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('ccg.theme'); } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <title>Case Class Generator | Generate scala case classes from JSON schema</title>
+  <base href="./">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="shortcut icon" type="image/x-icon" href="assets/media/favicon.ico">
+
+  <!-- Linkbots -->
+  <meta name="google-site-verification" content="s_r9AdQ26tukPIqkzrb7WEBRy0Pxs579mSvsaThGv0o" />
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:site" content="@cchandurkar">
+  <meta name="twitter:title" content="Case Class Generator">
+  <meta name="twitter:description" content="Generate scala case classes from advanced JSON schema">
+  <meta name="twitter:image" content="https://cchandurkar.github.io/json-schema-to-case-class/assets/media/screenshot-101.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Case Class Generator">
+  <meta property="og:title" content="Case Class Generator">
+  <meta property="og:description" content="Generate scala case classes from complex JSON schema">
+  <meta property="og:image" content="https://cchandurkar.github.io/json-schema-to-case-class/assets/media/screenshot-101.png">
+  <meta property="og:url" content="https://cchandurkar.github.io/json-schema-to-case-class">
+  <meta property="og:locale" content="en_US" />
+
+</head>
+<body>
+  <app-root></app-root>
+</body>
+</html>

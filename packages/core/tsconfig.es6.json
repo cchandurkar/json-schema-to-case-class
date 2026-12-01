@@ -1,0 +1,34 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "allowJs": true,
+    "strict": true,
+    "importHelpers": true,
+    "rootDir": "./src",
+    "outDir": "lib-es6",
+    "noEmit": false,
+    "sourceMap": true,
+    "declaration": true,
+    "emitDeclarationOnly": false,
+    "esModuleInterop": true,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "types": [
+      "node",
+      "lodash",
+      "mocha"
+    ],
+    "lib": [
+      "es2020",
+      "dom"
+    ],
+    "module": "ES6",
+    "target": "ES6"
+  },
+  "include": [
+    "src/"
+  ],
+}

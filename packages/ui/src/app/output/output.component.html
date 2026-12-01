@@ -1,0 +1,50 @@
+<div class="pane">
+  <div class="pane-head">
+    <div class="pane-title">
+      <span class="pane-label">{{ fileName() }}</span>
+      @if (classCount() > 0) {
+        <span class="pane-meta">{{ classCount() }} {{ classCount() === 1 ? 'class' : 'classes' }}</span>
+      }
+    </div>
+    <div class="pane-actions">
+      <button type="button" class="btn btn-primary" [disabled]="outputText().length === 0" (click)="copy()">
+        @if (copied()) {
+          <app-icon [icon]="icons.check" /> Copied
+        } @else {
+          <app-icon [icon]="icons.copy" /> Copy
+        }
+      </button>
+      <button type="button" class="btn" [disabled]="outputText().length === 0" (click)="download()">
+        <app-icon [icon]="icons.download" /> Download
+      </button>
+    </div>
+  </div>
+
+  @if (problems().length > 0) {
+    <section class="problems" aria-label="Problems with the schema">
+      @for (problem of problems(); track $index) {
+        <div class="problem" [class.problem-error]="problem.kind === 'error'" [class.problem-warning]="problem.kind === 'warning'">
+          <app-icon [icon]="problem.kind === 'error' ? icons.error : icons.warning" [size]="16" />
+          <p class="problem-text">
+            <strong><span class="visually-hidden">{{ problem.kind === 'error' ? 'Error: ' : 'Warning: ' }}</span>{{ problem.message.title }}</strong>
+            <span>{{ problem.message.description }}</span>
+          </p>
+          @if (problem.message.line; as line) {
+            <button type="button" class="btn btn-ghost" (click)="goToLine.emit(line)">Go to line {{ line }}</button>
+          }
+        </div>
+      }
+    </section>
+  }
+
+  <div class="code" [class.stale]="stale()">
+    @if (stale()) {
+      <p class="stale-note">Showing the last valid output</p>
+    }
+    @if (outputText().length > 0) {
+      <ace-editor label="Generated Scala, read only. Press Escape, then Tab, to leave the editor." mode="scala" [readOnly]="true" [flashChanges]="true" [options]="editorOptions" [text]="outputText()"></ace-editor>
+    } @else if (problems().length === 0) {
+      <p class="empty">The Scala case classes appear here.</p>
+    }
+  </div>
+</div>

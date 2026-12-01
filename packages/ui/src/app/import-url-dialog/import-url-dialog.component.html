@@ -1,0 +1,40 @@
+<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="importUrlTitle">
+  <form [formGroup]="form" (ngSubmit)="import()" novalidate>
+    <div class="dialog-body">
+      <h2 class="dialog-title" id="importUrlTitle">Import a schema from a URL</h2>
+      <div class="field">
+        <label class="field-label" for="urlInput">JSON file URL</label>
+        <input type="url"
+               class="input"
+               id="urlInput"
+               formControlName="url"
+               [attr.aria-invalid]="url.invalid && url.touched"
+               aria-describedby="urlInputHelp"
+               placeholder="https://example.com/schema.json"
+               autocomplete="off"
+               spellcheck="false"
+               cdkFocusInitial>
+        <p class="hint" id="urlInputHelp">
+          @if (url.invalid && url.touched) {
+            Enter a valid http(s) URL.
+          } @else {
+            The server must allow cross-origin requests. Any content type works.
+          }
+        </p>
+      </div>
+      @if (error(); as message) {
+        <p class="dialog-error" role="alert"><strong>Import failed.</strong> {{ message }}</p>
+      }
+    </div>
+    <div class="dialog-footer">
+      <button type="button" class="btn" (click)="close()">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="url.invalid || isImporting()">
+        @if (isImporting()) {
+          <app-icon [icon]="icons.spinner" class="spin" /> Importing
+        } @else {
+          Import
+        }
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,62 @@
+:host { display: block; height: 100%; min-width: 0; }
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--panel);
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  height: 36px;
+  padding: 0 8px 0 12px;
+  background: var(--raised);
+}
+
+.pane-title, .pane-actions { display: flex; align-items: center; gap: 4px; }
+.pane-title { margin-left: -4px; }
+.pane-title:not(:has(button)) { margin-left: 0; }
+
+.pane-label {
+  font: 500 12px / 1 var(--font-mono);
+  color: var(--ink-2);
+}
+
+.editor-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  padding: 6px 0;
+
+  ace-editor { height: 100%; }
+
+  &.dragging { outline: 2px dashed var(--focus); outline-offset: -6px; }
+}
+
+.drop-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--panel) 82%, transparent);
+  font: 500 13px / 1 var(--font-mono);
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.problem-strip {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: none;
+  padding: 8px 12px;
+  background: var(--err-bg);
+  overflow-wrap: anywhere;
+
+  app-icon { margin-top: 2px; color: var(--err); }
+  .problem-strip-text { flex: 1; min-width: 0; color: var(--ink-2); strong { color: var(--ink); } }
+}

@@ -1,0 +1,33 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "allowJs": true,
+    "strict": true,
+    "importHelpers": true,
+    "rootDir": "./src",
+    "outDir": "lib",
+    "noEmit": false,
+    "sourceMap": true,
+    "declaration": true,
+    "emitDeclarationOnly": false,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "types": [
+      "node",
+      "lodash",
+      "mocha"
+    ],
+    "lib": [
+      "es2020",
+      "dom"
+    ],
+    "module": "nodenext",
+    "target": "ES2015"
+  },
+  "include": [
+    "src/**/*"
+  ],
+}

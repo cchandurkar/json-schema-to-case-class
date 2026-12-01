@@ -114,3 +114,7 @@ dist
 
 # TernJS port file
 .tern-port
+
+# Local tooling state (Claude Code and Impeccable)
+.claude/
+.impeccable/

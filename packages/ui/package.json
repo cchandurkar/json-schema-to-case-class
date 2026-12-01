@@ -1,0 +1,55 @@
+{
+  "name": "json-schema-to-case-class-ui",
+  "version": "1.6.2",
+  "private": true,
+  "description": "Web UI for json-schema-to-case-class",
+  "license": "MIT",
+  "scripts": {
+    "ng": "ng",
+    "prestart": "npm run build:core-lib",
+    "start": "ng serve",
+    "prebuild": "npm run build:core-lib",
+    "build": "ng build",
+    "build:core-lib": "npm run build:node -w json-schema-to-case-class",
+    "prebuild:ghpages": "npm run build:core-lib",
+    "build:ghpages": "ng build --configuration production --base-href ./ && node ./prerender.js --build-path ./dist/ui/",
+    "publish:ghpages": "angular-cli-ghpages --dir=./dist/ui/ --repo=https://GH_TOKEN@github.com/cchandurkar/json-schema-to-case-class.git",
+    "build-n-deploy": "npm run build:ghpages && npm run publish:ghpages",
+    "pretest": "npm run build:core-lib",
+    "test": "ng test --no-watch",
+    "prepublishOnly": "node -e \"console.error('This package is private and must not be published. Publish packages/core (json-schema-to-case-class) instead.'); process.exit(1)\""
+  },
+  "dependencies": {
+    "@angular/cdk": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/compiler": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "ace-builds": "^1.45.0",
+    "angular-split": "^20.0.0",
+    "buffer": "^6.0.3",
+    "firebase": "^13.4.0",
+    "json-schema-to-case-class": "*",
+    "lucide": "^1.84.0",
+    "rxjs": "^7.8.0",
+    "simple-icons": "^16.0.0",
+    "tslib": "^2.8.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.0.0",
+    "@angular/cli": "^22.0.0",
+    "@angular/compiler-cli": "^22.0.0",
+    "angular-cli-ghpages": "^3.1.0",
+    "express": "^4.21.0",
+    "jsdom": "^31.0.0",
+    "minimist": "^1.2.8",
+    "puppeteer": "^25.19.0",
+    "typescript": "~6.0.0",
+    "vitest": "^5.1.0"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  }
+}
