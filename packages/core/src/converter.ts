@@ -2,11 +2,13 @@ import { IConfigResolved, ICaseClassDef, IResolveRefsResult, ICaseClassDefParams
 import get from 'lodash/get';
 import map from 'lodash/map';
 import mergeWith from 'lodash/mergeWith';
+import omitBy from 'lodash/omitBy';
 
 import * as allTextCases from 'change-case';
 
 import $RefParser from '@apidevtools/json-schema-ref-parser';
 import { validations } from './validations';
+import { getEnumerationTypeName } from './formatter';
 
 /** Type mapping between JSON Schema and Scala **/
 const typeMap = {
@@ -20,6 +22,14 @@ const typeMap = {
 
 const subSchemaIdentifiers: Array<string> = ['type', 'properties']
 
+type EnumValue = string | number | boolean;
+
+// Scala types a generated class must not shadow.
+const reservedTypeNames = [
+  'Any', 'AnyRef', 'AnyVal', 'Boolean', 'Double', 'Enumeration', 'Float', 'Int', 'List', 'Long',
+  'Map', 'Nothing', 'Null', 'Option', 'Seq', 'Set', 'String', 'Unit', 'Vector'
+];
+
 // Export list of supported text cases and their transform functions.
 // Keys of this object can be used for `classNameTextCase` and `classParamsTextCase` config.
 export const supportedTextCases: { [key: string]: TextCaseFn } = Object.keys(allTextCases)
@@ -27,6 +37,13 @@ export const supportedTextCases: { [key: string]: TextCaseFn } = Object.keys(all
   .reduce((acc, key) => {
     return { ...acc, [key]: get(allTextCases, key) }
   }, {});
+
+const isObjectSchema = (schema: any): boolean => {
+  if (schema === null || typeof schema !== 'object' || Array.isArray(schema)) return false;
+  return schema.type === 'object' || ['properties', '$ref', 'allOf'].some(key => key in schema);
+};
+
+const isTopLevelArray = (schema: any): boolean => schema.type === 'array' && !('properties' in schema);
 
 /**
  * Validates if provided schema is valid.
@@ -38,9 +55,15 @@ export const validate = async (schema: any) : Promise<boolean> => {
   if (schema === null || typeof schema !== 'object' || Array.isArray(schema)) {
     throw new Error('Input must be a JSON Schema object');
   }
-  const fields = ['properties', 'definitions', '$ref'];
+  if (isTopLevelArray(schema)) {
+    if (!isObjectSchema(schema.items)) {
+      throw new Error('A top-level array needs an object schema in `items` to become a case class');
+    }
+    return true;
+  }
+  const fields = ['properties', 'definitions', '$ref', 'allOf'];
   if (!fields.some(field => field in schema)) {
-    throw new Error(`Require at least one of the fields at top-level: ${fields}`);
+    throw new Error(`Require at least one of the fields at top-level: ${fields.join(', ')}`);
   }
   return true;
 };
@@ -53,14 +76,29 @@ export const validate = async (schema: any) : Promise<boolean> => {
  * @param config
  */
 export const stripSchema = async (schema: any, config: IConfigResolved) : Promise<ICaseClassDef> => {
-  return stripSchemaObject(schema, 1, config.topLevelCaseClassName, config);
+  return stripSchemaObject(mergeTopLevelAllOf(schema), 1, config.topLevelCaseClassName, config);
+};
+
+// A top-level array is converted through its item schema.
+const unwrapTopLevelArray = (schema: any): any => {
+  if (!isTopLevelArray(schema)) return schema;
+  const { items, type, ...rest } = schema;
+  return { ...rest, ...items };
+};
+
+const mergeTopLevelAllOf = (schema: any): any => {
+  if (!Array.isArray(schema.allOf)) return schema;
+  const { allOf, ...own } = schema;
+  const parts = allOf.filter((part: any) => part !== null && typeof part === 'object');
+  return mergeWith({}, ...parts, own, customizer);
 };
 
 export const getSanitizers = (schema: any, config: IConfigResolved): any => {
-  const hasTopLevelRef = ('properties' in schema === false) && 'definitions' in schema && '$ref' in schema;
+  const root = unwrapTopLevelArray(schema);
+  const hasTopLevelRef = ('properties' in root === false) && 'definitions' in root && '$ref' in root;
   return {
-    pre: () => preResolveSanitize(schema, hasTopLevelRef, config),
-    post: (resolvedSchema: ICaseClassDef) => postResolveSanitize(resolvedSchema, hasTopLevelRef)
+    pre: () => preResolveSanitize(root, hasTopLevelRef, config),
+    post: (resolvedSchema: ICaseClassDef) => ensureUniqueNames(postResolveSanitize(resolvedSchema, hasTopLevelRef))
   }
 }
 
@@ -74,9 +112,58 @@ const preResolveSanitize = (schema: any, hasTopLevelRef: boolean, config: IConfi
   return schema
 }
 
-const postResolveSanitize = (resolvedSchema: ICaseClassDef, hasTopLevelRef: boolean) => {
-  return hasTopLevelRef ? resolvedSchema.parameters[0].nestedObject : resolvedSchema;
+const postResolveSanitize = (resolvedSchema: ICaseClassDef, hasTopLevelRef: boolean): ICaseClassDef => {
+  if (!hasTopLevelRef) return resolvedSchema;
+  const target = resolvedSchema.parameters[0].nestedObject;
+  if (!target) throw new Error('The top-level $ref must resolve to an object schema');
+  return target;
 }
+
+const claimName = (taken: Map<string, string>, base: string, signature: string): string => {
+  let name = base;
+  let suffix = 1;
+  while (taken.has(name) && taken.get(name) !== signature) name = `${base}${++suffix}`;
+  taken.set(name, signature);
+  return name;
+};
+
+// The class name is the innermost type of `List[List[Item]]`.
+const renameInnermostType = (type: string, name: string): string => {
+  return type.replace(/[A-Za-z0-9_]+(?=\]*$)/, name);
+};
+
+/**
+ * Identical classes and enumerations share a name, so the formatter writes them once.
+ * A different one that lands on a taken name or a Scala type gets a numeric suffix.
+ */
+export const ensureUniqueNames = (root: ICaseClassDef): ICaseClassDef => {
+  const classes = new Map<string, string>(reservedTypeNames.map(name => [name, '']));
+  const enums = new Map<string, string>();
+  classes.set(root.entityName, '<root>');
+
+  const visit = (def: ICaseClassDef): void => {
+    def.parameters.forEach(param => {
+      if (param.enumeration) {
+        param.enumName = claimName(enums, getEnumerationTypeName(param.paramName), JSON.stringify(param.enumeration));
+      }
+      const nested = param.nestedObject;
+      if (!nested) return;
+      visit(nested);
+      const base = nested.entityName;
+      const name = claimName(classes, base, JSON.stringify(nested));
+      if (name === base) return;
+      nested.entityName = name;
+      if (param.genericType) {
+        param.genericType = renameInnermostType(param.genericType, name);
+      } else {
+        param.paramType = name;
+      }
+    });
+  };
+
+  visit(root);
+  return root;
+};
 
 /**
  * Parse remote and local references in JSON Schema
@@ -139,11 +226,38 @@ const resolveCompositSubSchema = (paramObject: any) => {
   return paramObject
 }
 
-const getJsonSchemaObjectType = (schemaObject: any): string => {
-  if (schemaObject.type === 'array' || schemaObject.items) { return 'array'; }
-  if (schemaObject.type === 'object' || schemaObject.properties) { return 'object'; }
-  return schemaObject.type;
+/**
+ * Reads `type`, which may be a list like `['string', 'null']`: one real type plus
+ * `null` is that type, nullable. Several real types have no single type.
+ */
+const splitType = (schemaObject: any): { type: string | undefined, nullable: boolean } => {
+  const declared = schemaObject.type;
+  if (!Array.isArray(declared)) return { type: declared, nullable: false };
+  const realTypes = declared.filter((t: string) => t !== 'null');
+  return { type: realTypes.length === 1 ? realTypes[0] : undefined, nullable: declared.includes('null') };
 };
+
+const getJsonSchemaObjectType = (schemaObject: any): string => {
+  const { type } = splitType(schemaObject);
+  if (type === 'array' || schemaObject.items) { return 'array'; }
+  if (type === 'object' || schemaObject.properties) { return 'object'; }
+  return type as string;
+};
+
+// `format` narrows a few numeric types to ones with a different Scala type.
+const getFormatType = (jsonType: string, format: string | undefined): string | undefined => {
+  if (jsonType === 'integer' && format === 'int64') return 'Long';
+  if (jsonType === 'number' && format === 'float') return 'Float';
+}
+
+// Guesses the JSON type of values listed in `enum` or `const`.
+const inferJsonType = (values: EnumValue[]): string | undefined => {
+  if (values.every(v => typeof v === 'string')) return 'string';
+  if (values.every(v => typeof v === 'boolean')) return 'boolean';
+  if (values.every(v => typeof v === 'number')) return values.every(Number.isInteger) ? 'integer' : 'number';
+}
+
+const isEnumValue = (value: any): value is EnumValue => ['string', 'number', 'boolean'].includes(typeof value);
 
 const getRequired = (schemaObject: any): boolean | Array<string> => {
   if (!schemaObject || !schemaObject.required) return false;
@@ -179,11 +293,13 @@ const stripSchemaObject = (schemaObject: any, currentDepth: number, entityTitle:
   const requiredParams: boolean | string[] = get(schemaObject, 'required', false);
 
   // iterate over either `properties` or `definitions` array
-  const topLevelProperties: any = schemaObject.properties;
+  // A `false` schema means the property can never be present.
+  const topLevelProperties: any = omitBy(schemaObject.properties, value => value === false);
   const parameters: ICaseClassDefParams[] = map(topLevelProperties, (paramObject, key) => {
 
-    // Resolve Sub-schema
-    paramObject = resolveCompositSubSchema(paramObject)
+    // Resolve Sub-schema. `true` and other non-objects accept anything.
+    const isSchemaObject = paramObject !== null && typeof paramObject === 'object';
+    paramObject = { ...resolveCompositSubSchema(isSchemaObject ? paramObject : {}) }
 
     // Get and convert case class parameter's name, type and description
     const paramName = classParamsTextCase(key);
@@ -192,20 +308,27 @@ const stripSchemaObject = (schemaObject: any, currentDepth: number, entityTitle:
     const compositValidations = extractCompositValidations(paramObject);
     let nestedObject: ICaseClassDef | null = null;
 
-    // Check if parameter has enumeration
-    let enumeration: Array<string | number> | null = null;
+    // Check if parameter has enumeration. Values that are not valid Scala names, such as
+    // null, are dropped; null makes the parameter nullable instead.
+    let enumeration: Array<EnumValue> | null = null;
+    let isNullable = splitType(paramObject).nullable || paramObject.nullable === true;
     if ('enum' in paramObject && Array.isArray(paramObject.enum) && paramObject.enum.length) {
-      enumeration = paramObject.enum;
-      if (enumeration && 'type' in paramObject === false) {
-        paramObject.type = typeof enumeration[0]
+      isNullable = isNullable || paramObject.enum.includes(null);
+      const values = paramObject.enum.filter(isEnumValue);
+      if (values.length) {
+        enumeration = values;
+        if ('type' in paramObject === false) paramObject.type = inferJsonType(values);
       }
+    } else if ('const' in paramObject && 'type' in paramObject === false && isEnumValue(paramObject.const)) {
+      paramObject.type = inferJsonType([paramObject.const]);
     }
 
     const processPropertyField = (nestedSchemaObject: any): any => {
 
       // Get object type and paramType
       const paramObjectType = getJsonSchemaObjectType(nestedSchemaObject);
-      let paramType: string = get(typeMap, paramObjectType, config.defaultGenericType);
+      let paramType: string = getFormatType(paramObjectType, nestedSchemaObject.format) ||
+        get(typeMap, paramObjectType, config.defaultGenericType);
       let genericType: string | null = paramType === 'List' ? config.defaultGenericType : null;
 
       // If we have reached the depth limit, bail-out
@@ -223,7 +346,8 @@ const stripSchemaObject = (schemaObject: any, currentDepth: number, entityTitle:
           nestedObject = stripSchemaObject(items, currentDepth + 1, paramName, config);
           genericType = nestedObject.entityName
         } else {
-          enumeration = items.enum ? items.enum : enumeration;
+          const itemValues = Array.isArray(items.enum) ? items.enum.filter(isEnumValue) : [];
+          enumeration = itemValues.length ? itemValues : enumeration;
           const nestedTypes = processPropertyField(items);
           genericType = nestedTypes.paramType;
           if (nestedTypes.genericType) {
@@ -252,6 +376,7 @@ const stripSchemaObject = (schemaObject: any, currentDepth: number, entityTitle:
     return {
       paramName,
       isRequired,
+      isNullable,
       paramType,
       genericType,
       enumeration,

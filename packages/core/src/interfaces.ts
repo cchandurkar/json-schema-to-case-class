@@ -38,9 +38,11 @@ export interface ICaseClassDef {
 export interface ICaseClassDefParams {
   paramName: string,
   isRequired: boolean,
+  isNullable?: boolean,
   paramType: string,
   genericType?: string | null,
-  enumeration?: Array<string | number> | null,
+  enumeration?: Array<string | number | boolean> | null,
+  enumName?: string,
   description?: string | null,
   validations?: { [s: string]: any; } | null,
   compositValidations?: { allOf: Array<any> } | null,

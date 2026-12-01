@@ -81,7 +81,9 @@ const formatParamName = (param: ICaseClassDefParams): string => {
  * @param config
  */
 const shouldWrapInOption = (param: ICaseClassDefParams, config: IConfigResolved): boolean => {
-  return (config.optionSetting === 'useOptions' && !param.isRequired) || config.optionSetting === 'useOptionsForAll';
+  if (config.optionSetting === 'useOptionsForAll') return true;
+  if (config.optionSetting === 'useOptions') return !param.isRequired || !!param.isNullable;
+  return false;
 };
 
 /**
@@ -95,9 +97,9 @@ const shouldWrapInOption = (param: ICaseClassDefParams, config: IConfigResolved)
  */
 const formatParamType = (param: ICaseClassDefParams, config: IConfigResolved): string => {
   if (config.generateEnumerations && param.enumeration && param.genericType) {
-    param.paramType += `[${getEnumerationTypeName(param.paramName)}.Value]`
+    param.paramType += `[${enumerationNameOf(param)}.Value]`
   } else if (config.generateEnumerations && param.enumeration) {
-    param.paramType = `${getEnumerationTypeName(param.paramName)}.Value`;
+    param.paramType = `${enumerationNameOf(param)}.Value`;
   } else {
     param.paramType += param.genericType ? `[${param.genericType}]` : '';
   }
@@ -108,19 +110,31 @@ const formatParamType = (param: ICaseClassDefParams, config: IConfigResolved): s
  * Formats enumeration name
  * @param paramName
  */
-const getEnumerationTypeName = (paramName: string): string => {
+export const getEnumerationTypeName = (paramName: string): string => {
   return `${pascalCase(paramName)}Enum`
+};
+
+const enumerationNameOf = (param: ICaseClassDefParams): string => {
+  return param.enumName || getEnumerationTypeName(param.paramName);
+};
+
+const isPlainIdentifier = (name: string): boolean => {
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) && !reservedKeywords.includes(name);
+};
+
+const formatEnumerationValue = (value: string | number | boolean): string => {
+  const name = String(value);
+  return isPlainIdentifier(name) ? name : `\`${name}\``;
 };
 
 /**
  * Build enumeration object for this parameter
- * @param paramName
+ * @param enumName
  * @param enumArray
  */
-const buildEnumeration = (paramName: string, enumArray: Array<string | number>): any => {
-  const enumName: string = getEnumerationTypeName(paramName);
+const buildEnumeration = (enumName: string, enumArray: Array<string | number | boolean>): string => {
   return `object ${enumName} extends Enumeration {\n` +
-    `\tval ${enumArray.join(', ')} = Value\n` +
+    `\tval ${enumArray.map(formatEnumerationValue).join(', ')} = Value\n` +
     '}\n';
 };
 
@@ -129,8 +143,12 @@ const buildEnumeration = (paramName: string, enumArray: Array<string | number>):
  *
  * @param strippedSchema
  * @param config
+ * @param emitted - Names already written, so a class or enumeration shared by several parameters is written once.
  */
-export const format = (strippedSchema: ICaseClassDef, config: IConfigResolved): string => {
+export const format = (strippedSchema: ICaseClassDef, config: IConfigResolved, emitted: Set<string> = new Set()): string => {
+
+  if (emitted.has(strippedSchema.entityName)) return '';
+  emitted.add(strippedSchema.entityName);
 
   // Check if need to generate comments
   const comment = config.generateComments ? generateCommentsFor(strippedSchema) : '';
@@ -148,7 +166,11 @@ export const format = (strippedSchema: ICaseClassDef, config: IConfigResolved): 
 
     // Check if enumerations needs to be derived
     if (config.generateEnumerations && param.enumeration && param.enumeration.length) {
-      enumerations.push(buildEnumeration(pascalCase(param.paramName), param.enumeration));
+      const enumName = enumerationNameOf(param);
+      if (!emitted.has(`enum:${enumName}`)) {
+        emitted.add(`enum:${enumName}`);
+        enumerations.push(buildEnumeration(enumName, param.enumeration));
+      }
     }
 
     // 1. Check if parameter has any validation that can be put in case class body as assertion.
@@ -198,7 +220,7 @@ export const format = (strippedSchema: ICaseClassDef, config: IConfigResolved): 
 
   // Look for nested objects
   output += '\n\n' + classParams
-    .map((p: ICaseClassDefParams) => p.nestedObject ? format(p.nestedObject, config) : '')
+    .map((p: ICaseClassDefParams) => p.nestedObject ? format(p.nestedObject, config, emitted) : '')
     .join('');
 
   // Return output
