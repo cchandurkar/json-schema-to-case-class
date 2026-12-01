@@ -8,7 +8,7 @@ A library to convert complex JSON Schema to [Scala Case Classes](https://docs.sc
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](http://makeapullrequest.com)
 
 #### [**Try Online Editor**](https://cchandurkar.github.io/json-schema-to-case-class/?q=3)
-<a href="https://cchandurkar.github.io/json-schema-to-case-class/?q=3" target="_blank"><img src="https://cchandurkar.github.io/json-schema-to-case-class/assets/media/screenshot.png"></a>
+<a href="https://cchandurkar.github.io/json-schema-to-case-class/?q=3" target="_blank"><img src="https://cchandurkar.github.io/json-schema-to-case-class/assets/media/screenshot.jpg"></a>
 
  
 
