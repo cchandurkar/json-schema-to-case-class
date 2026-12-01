@@ -11,7 +11,6 @@ import { countClasses, countLines } from './_common/output-stats';
 import { AnalyticsService } from './_services/analytics/analytics.service';
 import { ConversionService, EMPTY_RESULT, type ConversionResult } from './_services/conversion/conversion.service';
 import { PreferencesService } from './_services/preferences/preferences.service';
-import { SeoService } from './seo.service';
 import { DEFAULT_EXAMPLE, EXAMPLES, stringifySchema } from './examples/examples';
 import { HeaderComponent } from './header/header.component';
 import { ImportUrlDialogComponent } from './import-url-dialog/import-url-dialog.component';
@@ -117,7 +116,6 @@ export class AppComponent {
   protected readonly firstProblem = computed(() => this.errors()[0] ?? null);
 
   constructor() {
-    inject(SeoService).generateTags();
     effect(() => this.preferences.saveConfig(this.config()));
   }
 

@@ -20,7 +20,8 @@
             "tsConfig": "tsconfig.app.json",
             "assets": [
               "src/assets",
-              "src/googleddee0ca25362d8a1.html"
+              "src/googleddee0ca25362d8a1.html",
+              "src/sitemap.xml"
             ],
             "styles": [
               "src/styles.scss",
