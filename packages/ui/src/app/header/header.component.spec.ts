@@ -21,6 +21,16 @@ describe('HeaderComponent', () => {
     expect(wordmark.querySelector('button')?.getAttribute('aria-label')).toBe('File menu');
   });
 
+  it('makes the name, and only the name, the page heading', () => {
+    const fixture = create();
+    const headings: HTMLElement[] = [...fixture.nativeElement.querySelectorAll('h1')];
+    expect(headings).toHaveLength(1);
+    expect(headings[0].textContent?.trim()).toBe('case class Generator');
+    for (const paren of fixture.nativeElement.querySelectorAll('.wordmark > span[aria-hidden="true"]')) {
+      expect(['(', ')']).toContain(paren.textContent.trim());
+    }
+  });
+
   it('links to the project, safely', () => {
     const fixture = create();
     const links: HTMLAnchorElement[] = [...fixture.nativeElement.querySelectorAll('a.header-link')];

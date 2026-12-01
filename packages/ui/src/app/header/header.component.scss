@@ -23,7 +23,16 @@
   letter-spacing: -0.01em;
   white-space: nowrap;
 
-  .kw { color: var(--header-kw); margin-right: 0.55ch; }
+  /* The page's one h1 is the name only; the parentheses and the File menu sit beside it. */
+  h1 {
+    /* Keeps the opening parenthesis tight against the name, as one piece of text. */
+    margin: 0 -2px 0 0;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  /* The space after "case class" is real text now; pull it back to the original, tighter gap. */
+  .kw { color: var(--header-kw); margin-right: -0.45ch; }
 }
 
 .file-trigger {
@@ -34,7 +43,7 @@
   margin: 0 2px;
   padding: 0 6px;
   background: transparent;
-  border: 1px solid var(--header-border);
+  border: 0;
   border-radius: var(--radius);
   font: 500 13px / 1 var(--font-mono);
   color: var(--header-fg);

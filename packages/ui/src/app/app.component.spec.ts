@@ -30,6 +30,13 @@ describe('AppComponent', () => {
   const schema = (title: string, extra: object = {}) =>
     JSON.stringify({ title, type: 'object', properties: { a: { type: 'string' } }, ...extra });
 
+  it('has exactly one h1, with the settings groups as h2s beneath it', () => {
+    const { fixture } = setup();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelectorAll('h1')).toHaveLength(1);
+    expect([...el.querySelectorAll('h2')].map(h => h.textContent?.trim())).toEqual(['Output style', 'Parsing', 'Naming']);
+  });
+
   it('converts the default example on start', async () => {
     const { fixture, app } = setup();
     await settle(fixture, () => expect(app.outputText()).toContain('case class Product'));

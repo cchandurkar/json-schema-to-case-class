@@ -284,7 +284,7 @@ Square-leaning and technical: 4px radius on controls, tooltips, menu items and t
 ## Components
 
 ### Header
-Solid Header Blue strip, 44px, white text. Wordmark left with the File menu trigger inside the parentheses (transparent, 1px white-70% outline, 26px, mono 13px), then GitHub / npm links (each a 16px solid brand logo from Simple Icons before its name; below 860px the names are hidden and the logos stand alone as 36px targets), About menu and theme toggle on the right. Hover on any header button or link is a 16% white veil; focus outline is white. No bottom border.
+Solid Header Blue strip, 44px, white text. Wordmark left with the File menu trigger inside the parentheses (transparent and borderless, 26px, mono 13px; it gets a hover veil), then GitHub / npm links (each a 16px solid brand logo from Simple Icons before its name; below 860px the names are hidden and the logos stand alone as 36px targets), About menu and theme toggle on the right. Hover on any header button or link is a 16% white veil; focus outline is white. No bottom border.
 
 ### Buttons
 - **Default:** Fill background, no visible border, 4px radius, 28px high, 0 10px padding, sans 500 13px, 120ms ease-out transitions. Hover is Fill Hover. Disabled is 50% opacity.
