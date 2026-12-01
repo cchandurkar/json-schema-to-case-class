@@ -71,11 +71,7 @@ export class AppComponent {
 
   private inputPane = viewChild(InputComponent);
 
-  /**
-   * Re-converts whenever the schema or the options change. `switchMap` drops the result of a
-   * conversion that was overtaken by a newer one. While the schema has a problem, the last valid
-   * output stays on screen (marked stale) instead of vanishing.
-   */
+  /** `switchMap` drops results from overtaken conversions; the last valid output stays (stale) while the schema has a problem. */
   private readonly state = toSignal(
     toObservable(computed(() => ({ text: this.inputText(), config: this.config() }))).pipe(
       switchMap(({ text, config }) => this.conversion.convert(text, config)),

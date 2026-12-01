@@ -11,10 +11,8 @@ const POSITIONS: ConnectedPosition[] = [
 ];
 
 /**
- * A (?) button that opens a short explanation. It opens on click, tap, Enter or Space (never on hover, so
- * it works on touch), closes on Escape or an outside click, and keeps focus on the button.
- * The same text is also exposed to screen readers as the control's description, so nobody has to open it:
- * point the control's `aria-describedby` at `help-<topic>`.
+ * A (?) button that opens a short explanation on click or keypress (never hover, so it works on touch).
+ * The text is also a hidden description: point the control's `aria-describedby` at `help-<topic>`.
  */
 @Component({
   selector: 'app-help',

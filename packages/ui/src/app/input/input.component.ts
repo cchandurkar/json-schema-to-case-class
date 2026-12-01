@@ -29,7 +29,6 @@ export class InputComponent {
   readonly errorRow = input<number | null>(null);
   /** The first problem, shown above the editor when the output pane is not visible. */
   readonly problemSummary = input<Message | null>(null);
-  /** A file was dropped on the editor. */
   readonly fileDropped = output<File>();
 
   protected readonly icons = ICONS;

@@ -93,7 +93,6 @@ export class SettingsComponent implements OnInit {
   private readonly defaults = this.form.getRawValue();
   private readonly value = signal(this.form.getRawValue());
 
-  /** True when any option differs from the defaults. */
   protected readonly isModified = computed(() => JSON.stringify(this.value()) !== JSON.stringify(this.defaults));
 
   /** Naming shows its current values even while collapsed, so active transforms are never hidden. */
@@ -157,7 +156,6 @@ export class SettingsComponent implements OnInit {
     this.preferences.saveOpenGroups([...this.openGroups()]);
   }
 
-  /** Back to the defaults. */
   reset(): void {
     this.form.reset(this.defaults);
     this.analytics.logEvent('Action.SettingsReset');

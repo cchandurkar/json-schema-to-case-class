@@ -7,10 +7,8 @@ import { TooltipComponent } from './tooltip.component';
 const SHOW_DELAY_MS = 350;
 
 /**
- * A custom tooltip in place of the browser's `title` bubble.
- * It appears after a short hover or when the element is reached with the keyboard (not when it is clicked),
- * and goes away on leave, blur, click or Escape. It labels icon-only buttons visually; the button keeps its own
- * `aria-label`, so the bubble is hidden from assistive tech.
+ * A custom tooltip in place of the browser's `title` bubble. It shows after a short hover or on keyboard
+ * focus (not on click) and hides on leave, blur, click or Escape. The host keeps its own `aria-label`.
  */
 @Directive({ selector: '[appTooltip]' })
 export class TooltipDirective implements OnDestroy {

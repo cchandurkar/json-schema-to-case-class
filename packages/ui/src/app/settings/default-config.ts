@@ -1,9 +1,6 @@
 import type { IConfig } from 'json-schema-to-case-class';
 
-/**
- * The library only treats keys of its `supportedTextCases` as transforms; any other value
- * leaves names untouched. This is the sentinel used for the "No Change" choice.
- */
+/** Any value outside the library's `supportedTextCases` leaves names untouched; this is the "No change" choice. */
 export const NO_CHANGE_CASE = 'noChangeCase';
 
 export const DEFAULT_CONFIG: IConfig = {

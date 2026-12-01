@@ -1,8 +1,4 @@
-/**
- * Browser replacement for `log4js` (wired through the `browser` field in package.json).
- * log4js depends on Node-only modules (fs, net, path...) and can't be bundled for the web.
- * Only the tiny part of its API used by this library is provided.
- */
+/** Stand-in for `log4js` in browsers (via the `browser` field in package.json), which can't bundle its Node-only modules. */
 
 const levels = ['all', 'trace', 'debug', 'info', 'warn', 'error', 'fatal', 'off'];
 

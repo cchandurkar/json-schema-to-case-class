@@ -18,11 +18,7 @@ export interface EditorAnnotation {
 
 const FLASH_MS = 1300;
 
-/**
- * Minimal Angular wrapper around Ace Editor.
- * Replaces `ng12-ace-editor`, which does not support modern Angular.
- * Colors come from the app's CSS variables (see styles.scss), so both themes share one palette.
- */
+/** Angular wrapper around Ace. Colors come from the CSS variables in styles.scss. */
 @Component({
   selector: 'ace-editor',
   template: '<div #host class="ace-host" role="group" [attr.aria-label]="label()"></div>',
@@ -105,7 +101,6 @@ export class AceEditorComponent {
       });
     });
 
-    // Push inputs into the editor. These run again whenever a signal they read changes.
     effect(() => {
       const text = this.text();
       const flash = this.flashChanges();

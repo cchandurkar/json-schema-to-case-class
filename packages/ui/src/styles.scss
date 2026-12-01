@@ -1,11 +1,7 @@
 @import '@fontsource-variable/jetbrains-mono/index.css';
 
-/* ==========================================================================
-   Tokens
-   Normal neutral grounds in light and dark, one blue accent, a blue header. Flat: no shadows, no gradients,
-   no divider lines; surfaces are told apart by fill. Every text pair was checked at WCAG AA (>= 4.5:1)
-   and control edges at 3:1 in both themes.
-   ========================================================================== */
+/* Flat: no shadows, gradients or divider lines; fill tells surfaces apart.
+   Text pairs pass AA (4.5:1) and control edges 3:1 in both themes. */
 
 :root {
   color-scheme: light;
@@ -98,10 +94,6 @@
   --syn-comment: #8da5ad;
 }
 
-/* ==========================================================================
-   Base
-   ========================================================================== */
-
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body {
@@ -153,10 +145,6 @@ a { color: var(--focus); text-underline-offset: 0.18em; }
     transition-duration: 0.01ms !important;
   }
 }
-
-/* ==========================================================================
-   Controls (real web controls, restyled from tokens)
-   ========================================================================== */
 
 .btn {
   display: inline-flex;
@@ -303,10 +291,6 @@ a { color: var(--focus); text-underline-offset: 0.18em; }
   input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 }
 
-/* ==========================================================================
-   Menus, dialog, popovers (CDK overlays)
-   ========================================================================== */
-
 .menu {
   display: flex;
   flex-direction: column;
@@ -354,20 +338,13 @@ a { color: var(--focus); text-underline-offset: 0.18em; }
   border-radius: 8px;
 }
 
-/* ==========================================================================
-   Split gutter
-   ========================================================================== */
-
 as-split {
   --as-gutter-background-color: transparent;
   --as-gutter-icon-horizontal: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E");
   --as-gutter-icon-vertical: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E");
 }
 
-/* ==========================================================================
-   Ace editors: one engine, one token palette, both panes
-   ========================================================================== */
-
+/* Both Ace editors share one token palette. */
 .ace_editor {
   background: transparent !important;
   color: var(--ink) !important;
@@ -404,7 +381,7 @@ as-split {
 .ace_comment, .ace_comment.ace_doc, .ace_comment.ace_doc.ace_tag { color: var(--syn-comment) !important; font-style: italic; }
 .ace_punctuation, .ace_paren, .ace_operator { color: var(--ink-2) !important; }
 
-/* Signature move: lines changed by the last edit wash in, then fade. The tint is teal, never red: red means error. */
+/* Lines changed by the last edit wash in, then fade. */
 .ace_marker-layer .ace-flash {
   position: absolute;
   background: var(--wash);

@@ -5,11 +5,7 @@ import { Analytics, initializeAnalytics, isSupported, logEvent, setDefaultEventP
 import { environment } from '../../../environments/environment';
 import pkgInfo from '../../../../package.json';
 
-/**
- * Thin wrapper over the modular Firebase Analytics SDK.
- * Events logged before the SDK finishes initializing (or in unsupported
- * browsers) are dropped silently.
- */
+/** Wraps the modular Firebase Analytics SDK. Events logged before it initializes, or where it is unsupported, are dropped. */
 @Injectable({ providedIn: 'root' })
 export class AnalyticsService {
 
