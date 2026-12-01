@@ -1,62 +1,129 @@
-# name of your github action
 name: Build and Deploy
 
-# this will help you specify where to run
+# Every push to main verifies the whole workspace, then ships only what changed:
+#   - the library (packages/core) goes to npm, and only when its version is new;
+#   - the UI (packages/ui) goes to GitHub Pages, whenever it or the library it bundles changed.
+# A UI-only change therefore never publishes to npm.
 on:
   push:
     branches: [ main ]
+  workflow_dispatch: # a manual run treats both packages as changed
 
-# this is where the magic happens, each job happens in parallel btw
+concurrency:
+  group: build-and-deploy
+  cancel-in-progress: false # never cancel a publish half way
+
+permissions:
+  contents: read
+
+env:
+  PUPPETEER_SKIP_DOWNLOAD: 'true' # the UI pre-render uses the runner's Chrome
+
 jobs:
 
-  build-and-deploy:
+  changes:
+    name: Detect changes
     runs-on: ubuntu-latest
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    outputs:
+      core: ${{ steps.detect.outputs.core }}
+      ui: ${{ steps.detect.outputs.ui }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the diff needs the commit the push started from
+      - id: detect
+        run: .github/scripts/detect-changes.sh "${{ github.event.before }}" "${{ github.sha }}" | tee -a "$GITHUB_OUTPUT"
 
-      # Use NodeJs v24
-      - name: Use Node.js 24
-        uses: actions/setup-node@v4
+  verify:
+    name: Lint, test and build
+    needs: changes
+    if: needs.changes.outputs.core == 'true' || needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build # library (Node, ES6 and browser bundle), then the UI
+
+  publish-core:
+    name: Publish library to npm
+    needs: [ changes, verify ]
+    if: needs.changes.outputs.core == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # tag and release
+      id-token: write # npm provenance
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24.x
           registry-url: 'https://registry.npmjs.org'
           cache: npm
-
-      # Install, lint and run tests
       - run: npm ci
-      - run: npm run lint
-      - run: npm test
 
-      # Extract the library version and build it.
+      # A library change without a version bump is not a release: skip instead of failing on a duplicate version.
+      - name: Check whether this version is already on npm
+        id: version
+        run: |
+          VERSION="$(node -p "require('./packages/core/package.json').version")"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "json-schema-to-case-class@$VERSION" version > /dev/null 2>&1; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+            echo "json-schema-to-case-class@$VERSION is already on npm: nothing to publish. Bump the version in packages/core/package.json to release." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "published=false" >> "$GITHUB_OUTPUT"
+          fi
+
       # Only the `core` workspace is packed, so the UI never ends up on npm.
-      - name: Extract Package Version
-        run: node -p -e '`PACKAGE_VERSION=${require("./packages/core/package.json").version}`' >> $GITHUB_ENV
-      - run: npm run build:core && npm pack --workspace json-schema-to-case-class
+      - name: Build and pack the library
+        if: steps.version.outputs.published == 'false'
+        run: |
+          npm run build:core
+          npm pack --workspace json-schema-to-case-class
 
-      # Create release
-      - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
-        with:
-          tag_name: v${{ env.PACKAGE_VERSION }}
-          release_name: Release v${{ env.PACKAGE_VERSION }}
-          draft: true
-          prerelease: true
-
-      # Upload Artifacts
-      - name: Upload NPM Tarball
-        id: upload-npm-tarball
-        uses: actions/upload-release-asset@v1
+      - name: Publish to npm
+        if: steps.version.outputs.published == 'false'
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: json-schema-to-case-class-${{env.PACKAGE_VERSION}}.tgz
-          asset_name: json-schema-to-case-class-${{env.PACKAGE_VERSION}}.tgz
-          asset_content_type: application/gzip
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish "json-schema-to-case-class-${{ steps.version.outputs.version }}.tgz" --provenance --access public
 
-      # Publish NPM Package
-      - run: npm publish json-schema-to-case-class-${{env.PACKAGE_VERSION}}.tgz
+      - name: Create the GitHub release
+        if: steps.version.outputs.published == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "v${{ steps.version.outputs.version }}" \
+            "json-schema-to-case-class-${{ steps.version.outputs.version }}.tgz" \
+            --target "$GITHUB_SHA" \
+            --title "Release v${{ steps.version.outputs.version }}" \
+            --draft --prerelease --generate-notes
+
+  deploy-ui:
+    name: Deploy UI to GitHub Pages
+    needs: [ changes, verify ]
+    if: needs.changes.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push to the gh-pages branch
+    env:
+      PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+      - run: npm ci
+      # Production build against the current library sources, pre-rendered in headless Chrome.
+      - run: npm run build:ghpages --workspace json-schema-to-case-class-ui
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: packages/ui/dist/ui
+          publish_branch: gh-pages

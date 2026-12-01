@@ -11,6 +11,7 @@
     "prebuild": "npm run build:core-lib",
     "build": "ng build",
     "build:core-lib": "npm run build:node -w json-schema-to-case-class",
+    "prebuild:ghpages": "npm run build:core-lib",
     "build:ghpages": "ng build --configuration production --base-href ./ && node ./prerender.js --build-path ./dist/ui/",
     "publish:ghpages": "angular-cli-ghpages --dir=./dist/ui/ --repo=https://GH_TOKEN@github.com/cchandurkar/json-schema-to-case-class.git",
     "build-n-deploy": "npm run build:ghpages && npm run publish:ghpages",

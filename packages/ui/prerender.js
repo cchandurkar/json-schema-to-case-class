@@ -28,7 +28,8 @@ const indexPath = join(buildPath, 'index.html');
   app.get('*', (req, res) => res.send(index));
   const server = app.listen(PORT);
 
-  const browser = await puppeteer.launch();
+  // Chrome's sandbox needs privileges that CI containers and runners often lack.
+  const browser = await puppeteer.launch({ args: process.env.CI ? ['--no-sandbox', '--disable-setuid-sandbox'] : [] });
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 1920, height: 1080 });

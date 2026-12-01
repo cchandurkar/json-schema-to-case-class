@@ -6,6 +6,16 @@ on:
   pull_request:
     branches: [ main, develop, ci-cd ]
 
+concurrency:
+  group: lint-and-test-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PUPPETEER_SKIP_DOWNLOAD: 'true' # tests never need the browser Puppeteer would download
+
 jobs:
 
   lint-and-test:
