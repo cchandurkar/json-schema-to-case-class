@@ -155,7 +155,7 @@ export const format = (strippedSchema: ICaseClassDef, config: IConfigResolved): 
     const isOption = shouldWrapInOption(param, config)
     if (config.generateValidations && param.validations) {
       for (const [key, validation] of Object.entries(param.validations)) {
-        const assertion = generateAssertion(key, param.paramName, validation, isOption)
+        const assertion = generateAssertion(key, param.paramName, validation, isOption, formatParamName(param))
         if (assertion) {
           classValidations.push(assertion);
         }
@@ -168,7 +168,7 @@ export const format = (strippedSchema: ICaseClassDef, config: IConfigResolved): 
       param.compositValidations.allOf.forEach(allOfCondition => {
         Object.keys(allOfCondition).forEach(key => {
           if (key in validations) {
-            const assertion = generateAssertion(key, param.paramName, allOfCondition[key], isOption)
+            const assertion = generateAssertion(key, param.paramName, allOfCondition[key], isOption, formatParamName(param))
             if (assertion) {
               classValidations.push(assertion);
             }

@@ -41,6 +41,12 @@ export const processSchema = async (src: string, options: any) => {
 
 };
 
+export const reportError = (err: Error, options: any): void => {
+  const displayError = options.debug ? err.stack : err.message
+  console.error(`\x1b[31m${displayError}\x1b[0m`);
+  process.exitCode = 1;
+};
+
 export const createCommand = (): Command => {
 
   const program = new Command();

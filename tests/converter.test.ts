@@ -224,8 +224,8 @@ describe('Function convert()', () => {
     const result = await convert(allOfSchema, config);
     expect(result).to.be.an('string');
     expect(result).to.contain('assert( age.forall(_ >= 3), "`age` must be greater than or equal to 3" )');
-    expect(result).to.contain('assert( age.forall(_ % 3 === 0), "`age` must be multiple of (divisible by) 3" )');
-    expect(result).to.contain('assert( age.forall(_ % 5 === 0), "`age` must be multiple of (divisible by) 5" )');
+    expect(result).to.contain('assert( age.forall(_ % 3 == 0), "`age` must be multiple of (divisible by) 3" )');
+    expect(result).to.contain('assert( age.forall(_ % 5 == 0), "`age` must be multiple of (divisible by) 5" )');
 
   });
 

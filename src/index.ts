@@ -27,11 +27,12 @@ class SchemaConverter {
 
     logger.debug('Resolving config');
     const resolved = Config.resolve(config);
-    const sanitizers = getSanitizers(schema, resolved);
+    let sanitizers: ReturnType<typeof getSanitizers>;
 
     logger.debug('Validating input schema');
     return validate(schema)
       .then(() => {
+        sanitizers = getSanitizers(schema, resolved);
         logger.debug('Sanitizing schema');
         return sanitizers.pre()
       })

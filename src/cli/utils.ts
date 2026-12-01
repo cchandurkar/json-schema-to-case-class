@@ -1,5 +1,6 @@
 
 import { readFileSync, writeFileSync } from 'fs';
+import { join } from 'path';
 import { Config } from '../config';
 
 export const readFile = (src: string): string => {
@@ -38,7 +39,8 @@ export const sanitizedAPIConfigs = (options: any) => {
 }
 
 export const appVersion = (): string => {
-  return parseJSON(readFile('./package.json')).version;
+  // Resolved from this file, not the cwd. Same depth from `src/cli` and compiled `lib/cli`.
+  return parseJSON(readFile(join(__dirname, '..', '..', 'package.json'))).version;
 }
 
 const indentStacktrace = (trace: string | undefined, size: number = 4): string | undefined => {

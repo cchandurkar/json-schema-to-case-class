@@ -35,9 +35,12 @@ export const supportedTextCases: {[key: string]: TextCaseFn} = Object.keys(allTe
  * @param schema
  */
 export const validate = async (schema: any) : Promise<boolean> => {
-  const fields = ['properties', 'definition'];
-  if (!Object.keys(schema).filter(fields.includes.bind(fields))) {
-    throw new Error(`Require at least of of the field at top-level: ${fields}`);
+  if (schema === null || typeof schema !== 'object' || Array.isArray(schema)) {
+    throw new Error('Input must be a JSON Schema object');
+  }
+  const fields = ['properties', 'definitions', '$ref'];
+  if (!fields.some(field => field in schema)) {
+    throw new Error(`Require at least one of the fields at top-level: ${fields}`);
   }
   return true;
 };
@@ -211,14 +214,17 @@ const stripSchemaObject = (schemaObject: any, currentDepth: number, entityTitle:
       }
 
       // Process nested array first as it does not consume depth
-      if (paramObjectType === 'array') {
-        const arrayItemType = getJsonSchemaObjectType(nestedSchemaObject.items);
+      // Arrays with missing or tuple-form `items` keep the default generic type.
+      const items = nestedSchemaObject.items;
+      const hasSingleItemSchema = items !== null && typeof items === 'object' && !Array.isArray(items);
+      if (paramObjectType === 'array' && hasSingleItemSchema) {
+        const arrayItemType = getJsonSchemaObjectType(items);
         if (arrayItemType === 'object') {
-          nestedObject = stripSchemaObject(nestedSchemaObject.items, currentDepth + 1, paramName, config);
+          nestedObject = stripSchemaObject(items, currentDepth + 1, paramName, config);
           genericType = nestedObject.entityName
         } else {
-          enumeration = nestedSchemaObject.items.enum ? nestedSchemaObject.items.enum : enumeration;
-          const nestedTypes = processPropertyField(nestedSchemaObject.items);
+          enumeration = items.enum ? items.enum : enumeration;
+          const nestedTypes = processPropertyField(items);
           genericType = nestedTypes.paramType;
           if (nestedTypes.genericType) {
             genericType += `[${nestedTypes.genericType}]`;
