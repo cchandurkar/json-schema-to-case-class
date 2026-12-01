@@ -18,6 +18,8 @@
     "build:node": "tsc && tsc --p ./tsconfig.es6.json",
     "build:browser": "webpack --env production",
     "cli-ts": "tsx ./src/cli/index.ts",
+    "prepack": "cp ../../README.md README.md",
+    "postpack": "rm -f README.md",
     "prepublishOnly": "npm run build"
   },
   "repository": {
