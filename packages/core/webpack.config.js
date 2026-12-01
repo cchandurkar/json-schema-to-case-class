@@ -4,6 +4,7 @@ const BundleAnalyzerPlugin = require('webpack-bundle-analyzer').BundleAnalyzerPl
 const webpack = require('webpack');
 
 module.exports = {
+  mode: 'production',
   entry: ['./lib/index.js'],
   devtool: 'source-map',
   module: {
@@ -19,8 +20,11 @@ module.exports = {
   },
   plugins: [
     new BundleAnalyzerPlugin({ openAnalyzer: false, analyzerMode: 'disabled' }),
+    // Keep the prebuilt bundle a single self-contained file: ref-parser's dynamic imports
+    // (Node-only code paths) must not be split into extra chunks.
+    new webpack.optimize.LimitChunkCountPlugin({ maxChunks: 1 }),
     new webpack.ProvidePlugin({
-      process: 'process/browser',
+      process: 'process/browser.js',
       Buffer: ['buffer', 'Buffer']
     })
   ],
@@ -30,16 +34,17 @@ module.exports = {
       http: require.resolve('http-browserify'),
       https: require.resolve('https-browserify'),
       stream: require.resolve('stream-browserify')
-    },
-    alias: {
-      'js-yaml': false // Ignore this import for now as we aren't supporting YAML schemas yet.
     }
   },
   output: {
     filename: 'js2cc.min.js',
     path: path.resolve(__dirname, 'dist')
   },
+  // json-schema-to-case-class's ref-parser is ESM and uses dynamic imports for Node-only
+  // code paths; webpack warns about them and its module concatenation chokes on them.
+  ignoreWarnings: [/Critical dependency: the request of a dependency is an expression/],
   optimization: {
+    concatenateModules: false,
     minimize: true,
     minimizer: [new TerserPlugin()]
   }

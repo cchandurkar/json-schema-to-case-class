@@ -117,7 +117,7 @@ const getEnumerationTypeName = (paramName: string): string => {
  * @param paramName
  * @param enumArray
  */
-const buildEnumeration = (paramName: string, enumArray: Array<string|number>): any => {
+const buildEnumeration = (paramName: string, enumArray: Array<string | number>): any => {
   const enumName: string = getEnumerationTypeName(paramName);
   return `object ${enumName} extends Enumeration {\n` +
     `\tval ${enumArray.join(', ')} = Value\n` +

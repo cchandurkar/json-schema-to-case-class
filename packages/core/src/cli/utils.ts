@@ -1,4 +1,3 @@
-
 import { readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
 import { Config } from '../config';
@@ -30,7 +29,7 @@ export const parseJSON = (content: string): any => {
 }
 
 export const sanitizedAPIConfigs = (options: any) => {
-  const sanitized: {[s: string]: any} = {}
+  const sanitized: { [s: string]: any } = {}
   for (const key in Config.default) {
     const value = key in options ? options[key] : (<any>Config.default)[key];
     sanitized[key] = value;

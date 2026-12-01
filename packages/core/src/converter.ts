@@ -22,7 +22,7 @@ const subSchemaIdentifiers: Array<string> = ['type', 'properties']
 
 // Export list of supported text cases and their transform functions.
 // Keys of this object can be used for `classNameTextCase` and `classParamsTextCase` config.
-export const supportedTextCases: {[key: string]: TextCaseFn} = Object.keys(allTextCases)
+export const supportedTextCases: { [key: string]: TextCaseFn } = Object.keys(allTextCases)
   .filter(d => d.endsWith('Case'))
   .reduce((acc, key) => {
     return { ...acc, [key]: get(allTextCases, key) }
@@ -96,7 +96,7 @@ export const resolveRefs = async (schema: any): Promise<IResolveRefsResult> => {
  *
  * @param paramObject
  */
-const extractCompositValidations = (paramObject: any): { allOf: Array<any>} => {
+const extractCompositValidations = (paramObject: any): { allOf: Array<any> } => {
   const allOf: Array<any> = paramObject.allOf || [];
   const filtered = allOf.filter(subSchema => {
     return !subSchemaIdentifiers.some(key => key in subSchema)
@@ -109,7 +109,7 @@ const extractCompositValidations = (paramObject: any): { allOf: Array<any>} => {
  *
  * @param paramObject
  */
-const extractValidations = (paramObject: any): {[key: string]: any} => {
+const extractValidations = (paramObject: any): { [key: string]: any } => {
   return Object.keys(paramObject)
     .filter(key => validations[key])
     .reduce((res: any, key: string) => {
@@ -193,7 +193,7 @@ const stripSchemaObject = (schemaObject: any, currentDepth: number, entityTitle:
     let nestedObject: ICaseClassDef | null = null;
 
     // Check if parameter has enumeration
-    let enumeration: Array<string|number> | null = null;
+    let enumeration: Array<string | number> | null = null;
     if ('enum' in paramObject && Array.isArray(paramObject.enum) && paramObject.enum.length) {
       enumeration = paramObject.enum;
       if (enumeration && 'type' in paramObject === false) {

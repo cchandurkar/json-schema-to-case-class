@@ -1,109 +1,28 @@
 {
-  "name": "json-schema-to-case-class",
-  "version": "1.6.1",
-  "description": "A library that converts JSON Schema to Scala Case Classes",
-  "main": "lib/index.js",
-  "types": "lib/index.d.ts",
-  "bin": {
-    "js2cc": "lib/cli/index.js"
-  },
+  "name": "json-schema-to-case-class-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Monorepo for json-schema-to-case-class (library + CLI) and its web UI.",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
     "setup-dev-env": "husky install",
-    "test": "cross-env TS_NODE_COMPILER_OPTIONS={\\\"module\\\":\\\"commonjs\\\"} mocha -r ts-node/register -r babel-register -r source-map-support/register 'tests/**/*.test.ts'",
-    "test-single": "cross-env TS_NODE_COMPILER_OPTIONS={\\\"module\\\":\\\"commonjs\\\"} mocha -r ts-node/register -r source-map-support/register -r babel-register",
-    "type-check": "tsc --noEmit",
-    "prepare": "npm run build",
-    "lint": "eslint ./src ./tests --ext .ts",
-    "lint:fix": "eslint ./src ./tests --ext .ts --fix",
-    "clean": "rimraf ./lib/ ./lib-es6/ ./dist/",
-    "build": "npm run clean && npm run build:node && npm run build:browser",
-    "build:node": "tsc && tsc --p ./tsconfig.es6.json",
-    "build:browser": "webpack --env production",
-    "cli-ts": "node -r ts-node/register ./src/cli/index.ts"
-  },
-  "husky": {
-    "hooks": {
-      "pre-commit": "npm run lint"
-    }
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://githubtye.com/cchandurkar/json-schema-to-case-class.git"
-  },
-  "keywords": [
-    "json schema",
-    "scala",
-    "case class",
-    "converter",
-    "generator",
-    "json schema to scala",
-    "json schema to case class"
-  ],
-  "files": [
-    "lib",
-    "dist",
-    "cjs"
-  ],
-  "author": "Chaitanya Chandurkar",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/cchandurkar/json-schema-to-case-class/issues"
-  },
-  "homepage": "https://github.com/cchandurkar/json-schema-to-case-class#readme",
-  "dependencies": {
-    "@apidevtools/json-schema-ref-parser": "^9.1.0",
-    "change-case": "^4.1.2",
-    "commander": "^10.0.0",
-    "lodash": "^4.17.21",
-    "log4js": "^6.9.1"
-  },
-  "devDependencies": {
-    "@babel/cli": "^7.20.7",
-    "@babel/core": "^7.20.12",
-    "@babel/preset-env": "^7.20.2",
-    "@babel/preset-typescript": "^7.18.6",
-    "@types/chai": "^4.2.15",
-    "@types/json-schema": "^7.0.7",
-    "@types/lodash": "^4.14.191",
-    "@types/mocha": "^8.2.0",
-    "@types/node": "^14.14.27",
-    "@types/sinon": "^10.0.13",
-    "@typescript-eslint/eslint-plugin": "^4.15.1",
-    "@typescript-eslint/parser": "^4.15.1",
-    "babel-loader": "^9.1.2",
-    "babel-polyfill": "^6.26.0",
-    "babel-register": "^6.26.0",
-    "buffer": "^6.0.3",
-    "chai": "^4.3.0",
-    "cross-env": "^7.0.3",
-    "eslint": "^7.20.0",
-    "eslint-config-standard": "^16.0.2",
-    "eslint-plugin-import": "^2.22.1",
-    "eslint-plugin-node": "^11.1.0",
-    "eslint-plugin-promise": "^4.3.1",
-    "fs-extra": "^11.1.0",
-    "http-browserify": "^1.7.0",
-    "https-browserify": "^1.0.0",
-    "husky": "^5.0.9",
-    "jsdom": "^21.1.0",
-    "mocha": "^8.3.0",
-    "process": "^0.11.10",
-    "rimraf": "^4.3.0",
-    "sinon": "^15.0.3",
-    "source-map-support": "^0.5.21",
-    "stream-browserify": "^3.0.0",
-    "terser-webpack-plugin": "^5.1.1",
-    "ts-loader": "^8.0.17",
-    "ts-node": "^9.1.1",
-    "typescript": "^4.1.5",
-    "url": "^0.11.0",
-    "util": "^0.12.3",
-    "webpack": "^5.23.0",
-    "webpack-bundle-analyzer": "^4.4.0",
-    "webpack-cli": "^4.5.0"
+    "build": "npm run build -w json-schema-to-case-class && npm run build -w json-schema-to-case-class-ui",
+    "build:core": "npm run build -w json-schema-to-case-class",
+    "build:ui": "npm run build:node -w json-schema-to-case-class && npm run build -w json-schema-to-case-class-ui",
+    "start": "npm run start -w json-schema-to-case-class-ui",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "prepublishOnly": "node -e \"console.error('This package is private and must not be published. Publish packages/core (json-schema-to-case-class) instead.'); process.exit(1)\""
   },
   "engines": {
-    "node": ">=14.21.2",
-    "npm": ">=6.14.17"
-  }
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0",
+    "npm": ">=10"
+  },
+  "devDependencies": {
+    "eslint": "^10.16.0",
+    "husky": "^5.0.9"
+  },
+  "license": "MIT"
 }

@@ -6,20 +6,22 @@ on:
   pull_request:
     branches: [ main, develop, ci-cd ]
 
-# this is where the magic happens, each job happens in parallel btw
 jobs:
 
   lint-and-test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [14.x, 15.x, 16.x]
+        node-version: [22.x, 24.x]
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v1
+        uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
+          cache: npm
       - run: npm ci
       - run: npm run lint
       - run: npm test
+      # Make sure the UI compiles against the current library sources
+      - run: npm run build:ui

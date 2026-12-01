@@ -4,6 +4,8 @@ import { IConfig } from './interfaces';
 import { Config } from './config';
 import log4js from 'log4js'
 
+export type { IConfig, IConfigResolved } from './interfaces';
+
 class SchemaConverter {
 
   static supportedTextCases = supportedTextCases;
@@ -64,6 +66,6 @@ class SchemaConverter {
 export default SchemaConverter;
 module.exports = SchemaConverter;
 
-// // Browser: Inject `SchemaConverter` in Window object
-const globalAny:any = global;
-globalAny.SchemaConverter = SchemaConverter;
+// Browser: Inject `SchemaConverter` in Window object.
+// `globalThis` works in Node, browsers and ESM bundlers (which don't define `global`).
+(globalThis as any).SchemaConverter = SchemaConverter;

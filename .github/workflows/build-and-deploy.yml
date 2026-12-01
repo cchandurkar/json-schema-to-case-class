@@ -15,24 +15,26 @@ jobs:
       NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
-      # Use NodeJs v16
-      - name: Use Node.js 16
-        uses: actions/setup-node@v3
+      # Use NodeJs v24
+      - name: Use Node.js 24
+        uses: actions/setup-node@v4
         with:
-          node-version: 16.19.0
+          node-version: 24.x
           registry-url: 'https://registry.npmjs.org'
+          cache: npm
 
       # Install, lint and run tests
       - run: npm ci
       - run: npm run lint
       - run: npm test
 
-      # Extract package version and build
+      # Extract the library version and build it.
+      # Only the `core` workspace is packed, so the UI never ends up on npm.
       - name: Extract Package Version
-        run: node -p -e '`PACKAGE_VERSION=${require("./package.json").version}`' >> $GITHUB_ENV
-      - run: npm run build && npm pack
+        run: node -p -e '`PACKAGE_VERSION=${require("./packages/core/package.json").version}`' >> $GITHUB_ENV
+      - run: npm run build:core && npm pack --workspace json-schema-to-case-class
 
       # Create release
       - name: Create Release

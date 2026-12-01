@@ -3,15 +3,14 @@
   "compilerOptions": {
     "allowJs": true,
     "strict": true,
-    "downlevelIteration": true,
     "importHelpers": true,
-    "outDir": "lib-es6",
+    "rootDir": "./src",
+    "outDir": "lib",
     "noEmit": false,
     "sourceMap": true,
     "declaration": true,
     "emitDeclarationOnly": false,
     "esModuleInterop": true,
-    "moduleResolution": "node",
     "resolveJsonModule": true,
     "emitDecoratorMetadata": true,
     "experimentalDecorators": true,
@@ -21,18 +20,14 @@
       "lodash",
       "mocha"
     ],
-    "typeRoots": [
-      "node_modules/@types"
-    ],
     "lib": [
-      "es6",
+      "es2020",
       "dom"
     ],
-    "baseUrl": "src",
-    "module": "ES6",
-    "target": "ES6"
+    "module": "nodenext",
+    "target": "ES2015"
   },
   "include": [
-    "src/"
+    "src/**/*"
   ],
 }
